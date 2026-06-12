@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>Casa Budget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --clay:#C9664A;--clay-l:#F9EDE9;--clay-m:#EAC4BA;
+  --sage:#4A7C6F;--sage-l:#E8F2EF;--sage-m:#A8CCBF;
+  --gold:#B08A2E;--gold-l:#FBF5E6;--gold-m:#E4CFA0;
+  --plum:#6B4F8C;--plum-l:#F0EBF7;--plum-m:#C5B0DF;
+  --ink:#1C1917;--ink2:#57534E;--ink3:#A8A29E;
+  --parchment:#FAF8F5;--paper:#FFFFFF;--paper2:#F5F2EE;--paper3:#EDE9E4;
+  --border:rgba(28,25,23,.08);--border2:rgba(28,25,23,.15);
+  --red:#C0392B;--red-l:#FDEDEC;--red-b:#F1948A;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --mono:'DM Mono','Fira Mono',monospace;
+  --r:16px;--r-sm:10px;--r-xs:6px;
+  --sh:0 1px 4px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+  --sh-md:0 4px 24px rgba(0,0,0,.10),0 1px 4px rgba(0,0,0,.05);
+  --sidebar-w:224px;
+}
+
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:var(--sans);background:var(--parchment);color:var(--ink);
+  display:flex;flex-direction:column;font-size:14px;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ─── TOPBAR ─── */
+.topbar{
+  background:var(--ink);padding:0 1rem;
+  display:flex;align-items:center;gap:.75rem;
+  height:56px;flex-shrink:0;
+  padding-left:max(1rem,env(safe-area-inset-left));
+  padding-right:max(1rem,env(safe-area-inset-right));
+}
+.brand{
+  display:flex;align-items:center;gap:9px;
+  font-family:var(--serif);font-size:16px;font-weight:600;
+  color:#fff;letter-spacing:.01em;white-space:nowrap;
+}
+.brand-mark{
+  width:30px;height:30px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--clay) 0%,#A84F3A 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.brand-mark svg{stroke:#fff;}
+.topbar-spacer{flex:1;min-width:0;}
+.stats-row{display:flex;align-items:center;gap:6px;}
+.stat-tile{
+  display:flex;flex-direction:column;align-items:flex-end;
+  padding:4px 10px;border-radius:var(--r-sm);
+  background:rgba(255,255,255,.08);gap:1px;
+}
+.stat-tile .lbl{font-size:9px;font-weight:500;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.08em;}
+.stat-tile .val{font-family:var(--mono);font-size:12px;font-weight:500;color:#fff;}
+.stat-tile .val.ok{color:#6EE7B7;}
+.stat-tile .val.over{color:#FCA5A5;}
+.vsep{width:1px;height:24px;background:rgba(255,255,255,.12);flex-shrink:0;}
+.budget-pill{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  border-radius:var(--r-sm);padding:6px 12px;flex-shrink:0;
+}
+.budget-pill label{font-size:9px;font-weight:600;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;}
+.budget-pill input{
+  border:none;background:transparent;font-family:var(--mono);
+  font-size:14px;font-weight:500;width:90px;outline:none;color:#fff;
+}
+.tb-action-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;font-size:11px;font-weight:600;
+  border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;
+  transition:all .15s;font-family:var(--sans);border:1px solid;flex-shrink:0;
+}
+.tb-save{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.9);}
+.tb-save:hover{background:rgba(255,255,255,.22);color:#fff;}
+.tb-dl{background:var(--clay);border-color:var(--clay);color:#fff;}
+.tb-dl:hover{background:#B55840;border-color:#B55840;}
+/* hide labels on mobile, show only icons */
+.tb-label{display:inline;}
+
+/* ─── PROGRESS ─── */
+.prog-track{height:3px;background:var(--paper3);flex-shrink:0;}
+.prog-fill{height:100%;transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+/* ─── LAYOUT ─── */
+.layout{display:flex;flex:1;overflow:hidden;}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--paper);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;
+  padding:16px 8px;gap:2px;
+}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* Mobile: sidebar becomes a bottom drawer strip */
+.sidebar-toggle{display:none;}
+
+.s-sect{
+  font-family:var(--serif);font-size:10px;font-weight:600;color:var(--ink3);
+  letter-spacing:.05em;padding:10px 10px 5px;margin-top:4px;
+}
+.s-sect:first-child{margin-top:0;}
+.rrow{display:flex;align-items:center;gap:2px;}
+.rbtn{
+  flex:1;min-width:0;display:flex;align-items:center;gap:7px;
+  padding:7px 10px;border-radius:var(--r-sm);font-size:13px;font-weight:400;
+  cursor:pointer;border:none;background:transparent;color:var(--ink2);
+  text-align:left;transition:all .15s;font-family:var(--sans);
+}
+.rbtn:hover{background:var(--paper2);color:var(--ink);}
+.rbtn.active{background:var(--clay-l);color:var(--clay);font-weight:600;}
+.rbtn.all.active{background:var(--paper2);color:var(--ink);font-weight:600;}
+.rbtn .rname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.rcount{
+  flex-shrink:0;font-family:var(--mono);font-size:10px;font-weight:500;
+  padding:1px 6px;border-radius:12px;background:var(--paper2);color:var(--ink3);
+}
+.rbtn.active .rcount{background:var(--clay-m);color:var(--clay);}
+.rbtn.all.active .rcount{background:var(--paper3);color:var(--ink2);}
+.redit{
+  flex-shrink:0;background:transparent;border:none;cursor:pointer;
+  color:var(--ink3);border-radius:var(--r-xs);padding:6px;
+  opacity:0;transition:opacity .12s;display:flex;align-items:center;
+}
+.rrow:hover .redit{opacity:1;}
+.redit:hover{background:var(--paper2);color:var(--ink2);}
+.add-room{
+  display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:var(--r-sm);
+  font-size:12px;font-weight:500;cursor:pointer;
+  border:1.5px dashed var(--border2);background:transparent;
+  color:var(--ink3);width:100%;margin-top:6px;transition:all .15s;font-family:var(--sans);
+}
+.add-room:hover{background:var(--paper2);color:var(--ink2);border-color:var(--ink3);}
+
+/* ─── MAIN ─── */
+.main{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem;
+  /* safe areas for iPhone home bar */
+  padding-bottom:max(1.5rem,env(safe-area-inset-bottom));
+}
+.main::-webkit-scrollbar{width:3px;}
+.main::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+.main-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.main-heading{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--ink);letter-spacing:-.02em;}
+.main-sub{font-size:12px;color:var(--ink3);margin-top:2px;}
+
+/* ─── BUTTONS ─── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;font-size:13px;font-weight:500;
+  border:1px solid var(--border2);border-radius:var(--r-sm);
+  background:var(--paper);color:var(--ink);cursor:pointer;
+  transition:all .15s;font-family:var(--sans);white-space:nowrap;
+}
+.btn:hover{background:var(--paper2);}
+.btn-primary{background:var(--clay);color:#fff;border-color:var(--clay);font-weight:600;}
+.btn-primary:hover{background:#B55840;border-color:#B55840;}
+.btn-danger{background:var(--red-l);color:var(--red);border-color:var(--red-b);}
+.btn-danger:hover{background:#fad9d5;}
+.iBtn{
+  background:transparent;border:none;cursor:pointer;color:var(--ink3);
+  padding:5px;border-radius:var(--r-xs);display:inline-flex;align-items:center;transition:all .12s;
+}
+.iBtn:hover{background:var(--paper2);color:var(--ink2);}
+.iBtn.del:hover{background:var(--red-l);color:var(--red);}
+.desel-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:500;padding:4px 10px;
+  border:1px solid var(--border2);border-radius:var(--r-xs);
+  background:transparent;color:var(--ink3);cursor:pointer;
+  transition:all .15s;font-family:var(--sans);
+}
+.desel-btn:hover{background:var(--paper2);color:var(--ink2);border-color:var(--ink2);}
+
+/* ─── ITEM CARD ─── */
+.item-card{
+  background:var(--paper);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);
+  /* don't let new items collapse existing ones */
+  flex-shrink:0;
+}
+.item-head{
+  display:flex;align-items:center;gap:8px;
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  flex-wrap:wrap;background:var(--paper);
+}
+.room-pill{
+  font-family:var(--sans);font-size:10px;font-weight:600;
+  padding:3px 9px;border-radius:20px;white-space:nowrap;
+  background:var(--plum-l);color:var(--plum);border:1px solid var(--plum-m);
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.iname{
+  flex:1;min-width:80px;border:none;background:transparent;
+  font-family:var(--serif);font-size:15px;font-weight:600;
+  outline:none;color:var(--ink);border-radius:var(--r-xs);
+  padding:2px 6px;transition:background .12s;
+}
+.iname:hover,.iname:focus{background:var(--paper2);}
+
+/* ─── CHOICES: horizontal scroll row ─── */
+.cgrid-wrap{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;}
+.cgrid-wrap::-webkit-scrollbar{height:4px;}
+.cgrid-wrap::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+.cgrid{
+  display:flex;          /* flex row — each card natural width */
+  align-items:stretch;   /* equal height across a row */
+  gap:1px;
+  background:var(--border);
+  min-width:max-content; /* allow horizontal scroll */
+}
+.ccard{
+  /* fixed width so all cards in a row are equal width */
+  width:220px;flex-shrink:0;
+  background:var(--paper);padding:16px;
+  display:flex;flex-direction:column;gap:10px;
+  position:relative;cursor:pointer;transition:background .15s;
+  /* height determined by tallest card (align-items:stretch on parent) */
+}
+.ccard:hover{background:#FDFCFB;}
+.ccard.sel{background:var(--clay-l);}
+
+/* on mobile allow slightly narrower cards */
+@media(max-width:600px){
+  .ccard{width:180px;}
+}
+
+.check-wrap{
+  position:absolute;top:13px;right:13px;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--clay);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 4px rgba(201,102,74,.18);
+}
+.check-wrap svg{width:12px;height:12px;stroke:#fff;stroke-width:3;fill:none;}
+.empty-check{
+  position:absolute;top:13px;right:13px;
+  width:22px;height:22px;border-radius:50%;
+  border:2px solid var(--border2);background:var(--paper2);
+}
+.cactions{
+  position:absolute;top:10px;left:10px;
+  display:flex;gap:4px;opacity:0;transition:opacity .15s;z-index:2;
+}
+.ccard:hover .cactions,.ccard:focus-within .cactions{opacity:1;}
+/* always visible on touch */
+@media(pointer:coarse){.cactions{opacity:1;}}
+.cact{
+  width:26px;height:26px;border-radius:50%;
+  background:var(--paper);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:var(--sh);transition:all .12s;
+}
+.cact:hover{background:var(--paper2);}
+.cact.rm:hover{background:var(--red-l);border-color:var(--red-b);}
+.cact svg{pointer-events:none;}
+
+/* photo */
+.cimg{width:100%;height:110px;border-radius:var(--r-sm);border:1px solid var(--border);object-fit:cover;display:block;}
+.cimg-up{
+  width:100%;height:110px;border-radius:var(--r-sm);
+  border:1.5px dashed var(--border2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;color:var(--ink3);font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;
+}
+.cimg-up:hover{background:var(--paper2);border-color:var(--ink3);color:var(--ink2);}
+input[type=file]{display:none;}
+
+/* card content */
+.cname{font-family:var(--serif);font-size:14px;font-weight:600;color:var(--ink);line-height:1.3;padding-right:28px;}
+.cprice-row{display:flex;align-items:baseline;gap:3px;}
+.cprice-cur{font-family:var(--mono);font-size:12px;color:var(--ink3);}
+.cprice{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--ink);letter-spacing:-.03em;}
+/* description grows to fill: this is what makes cards match height */
+.cdesc{font-size:12px;color:var(--ink2);line-height:1.6;font-style:italic;flex:1;white-space:pre-wrap;}
+
+.cbuy{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:500;color:var(--sage);
+  text-decoration:none;background:var(--sage-l);
+  border:1px solid var(--sage-m);border-radius:var(--r-xs);
+  padding:5px 10px;transition:all .15s;max-width:100%;overflow:hidden;
+}
+.cbuy:hover{background:var(--sage);color:#fff;}
+.cbuy-domain{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cnote{
+  font-size:11px;font-weight:500;color:var(--gold);
+  background:var(--gold-l);border:1px solid var(--gold-m);
+  border-radius:var(--r-xs);padding:5px 10px;
+  display:flex;align-items:center;gap:5px;overflow:hidden;
+}
+.cnote-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+.add-choice{
+  width:120px;flex-shrink:0;background:var(--paper);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:8px;cursor:pointer;
+  color:var(--ink3);font-size:12px;font-weight:500;
+  transition:all .15s;
+}
+.add-choice:hover{background:var(--paper2);color:var(--ink2);}
+.add-icon{
+  width:36px;height:36px;border-radius:50%;
+  border:1.5px dashed var(--border2);
+  display:flex;align-items:center;justify-content:center;transition:border-color .15s;
+}
+.add-choice:hover .add-icon{border-color:var(--clay);color:var(--clay);}
+
+/* ─── EMPTY STATE ─── */
+.empty-state{
+  padding:4rem 2rem;text-align:center;
+  border:1.5px dashed var(--border2);border-radius:var(--r);
+}
+.empty-ico{
+  width:52px;height:52px;border-radius:50%;background:var(--paper2);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:var(--ink3);
+}
+.empty-state h3{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--ink2);margin-bottom:6px;}
+.empty-state p{font-size:13px;color:var(--ink3);}
+
+/* ─── TOAST ─── */
+.save-toast{
+  position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%);
+  background:var(--ink);color:#fff;font-size:13px;font-weight:500;
+  padding:10px 20px;border-radius:var(--r-sm);
+  opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999;
+  font-family:var(--sans);white-space:nowrap;
+}
+.save-toast.show{opacity:1;}
+
+/* ─── MODAL ─── */
+.mbg{
+  position:fixed;inset:0;background:rgba(28,25,23,.45);
+  backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:999;
+  padding:1rem;
+}
+.mbox{
+  background:var(--paper);border-radius:var(--r);
+  padding:1.5rem;width:100%;max-width:420px;border:1px solid var(--border);
+  box-shadow:var(--sh-md);max-height:90vh;overflow-y:auto;
+}
+.mbox::-webkit-scrollbar{width:3px;}
+.mbox::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+.mtitle{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink);margin-bottom:1.25rem;letter-spacing:-.02em;}
+.mfield{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.mfield label{font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;}
+.mfield input,.mfield textarea,.mfield select{
+  font-family:var(--sans);font-size:14px;
+  padding:9px 12px;border:1px solid var(--border2);
+  border-radius:var(--r-sm);background:var(--paper2);
+  color:var(--ink);outline:none;transition:all .15s;width:100%;
+}
+.mfield input:focus,.mfield textarea:focus,.mfield select:focus{
+  border-color:var(--clay);background:var(--paper);
+  box-shadow:0 0 0 3px var(--clay-l);
+}
+.mfield textarea{resize:vertical;min-height:72px;}
+.mhint{font-size:11px;color:var(--ink3);margin-top:3px;font-style:italic;}
+.mdiv{height:1px;background:var(--border);margin:14px 0;}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;flex-wrap:wrap;}
+.mfoot-sp{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:1.25rem;flex-wrap:wrap;}
+.photo-box{width:100%;height:140px;border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--border);margin-bottom:10px;}
+.photo-box img{width:100%;height:100%;object-fit:cover;display:block;}
+.photo-empty{
+  width:100%;height:140px;border-radius:var(--r-sm);
+  border:1.5px dashed var(--border2);background:var(--paper2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;color:var(--ink3);font-size:12px;font-weight:500;
+  margin-bottom:10px;cursor:pointer;transition:all .15s;
+}
+.photo-empty:hover{border-color:var(--ink3);background:var(--paper3);}
+.photo-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.photo-btns .btn{flex:1;justify-content:center;font-size:12px;min-width:120px;}
+
+/* ─── MOBILE RESPONSIVE ─── */
+@media(max-width:700px){
+  :root{--sidebar-w:0px;}
+  .sidebar{
+    position:fixed;bottom:0;left:0;right:0;top:auto;
+    width:100%!important;height:auto;max-height:70vh;
+    border-right:none;border-top:1px solid var(--border);
+    z-index:200;transform:translateY(100%);
+    transition:transform .25s cubic-bezier(.4,0,.2,1);
+    border-radius:var(--r) var(--r) 0 0;
+    padding:12px 12px max(12px,env(safe-area-inset-bottom));
+    box-shadow:0 -4px 24px rgba(0,0,0,.12);
+  }
+  .sidebar.open{transform:translateY(0);}
+  .sidebar-toggle{
+    display:flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+    color:rgba(255,255,255,.9);border-radius:var(--r-sm);
+    padding:6px 11px;font-size:11px;font-weight:600;font-family:var(--sans);
+    cursor:pointer;white-space:nowrap;flex-shrink:0;
+  }
+  .tb-label{display:none;}
+  .tb-action-btn{padding:6px 8px;}
+  .stat-tile{display:none;}
+  .stat-tile:first-child{display:flex;}
+  .vsep{display:none;}
+  .budget-pill input{width:70px;}
+  .layout{flex-direction:column;}
+  .main{padding:1rem;padding-bottom:max(80px,env(safe-area-inset-bottom));}
+  .main-heading{font-size:17px;}
+  .item-head{padding:10px 12px;gap:6px;}
+  .iname{font-size:14px;}
+  .desel-btn{font-size:10px;padding:3px 8px;}
+  .mbox{padding:1.25rem;}
+  .mtitle{font-size:17px;}
+}
+@media(max-width:400px){
+  .brand span{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+    </div>
+    <span>Casa Budget</span>
+  </div>
+  <!-- mobile menu toggle -->
+  <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Rooms
+  </button>
+  <div class="vsep"></div>
+  <button class="tb-action-btn tb-save" onclick="saveData()" title="Save">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+    <span class="tb-label">Save</span>
+  </button>
+
+  <button class="tb-action-btn tb-dl" onclick="savePage()" title="Download HTML file">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span class="tb-label">Save Webpage</span>
+  </button>
+  <div class="topbar-spacer"></div>
+  <div class="stats-row" id="stats-row"></div>
+  <div class="vsep"></div>
+  <div class="budget-pill">
+    <label>Budget ₱</label>
+    <input type="number" id="budget-input" value="50000"/>
+  </div>
+</div>
+<div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <!-- tap outside to close sidebar on mobile -->
+  <div id="sidebar-backdrop" onclick="closeSidebar()" style="display:none;position:fixed;inset:0;z-index:199;background:rgba(0,0,0,.3);"></div>
+  <main class="main" id="main"></main>
+</div>
+
+<div class="mbg" id="mbg" style="display:none" onclick="closeModal()">
+  <div class="mbox" id="mbox" onclick="event.stopPropagation()"></div>
+</div>
+<div class="save-toast" id="save-toast"></div>
+
+<script>
+const ALL='__ALL__';
+let budget=50000,activeRoom=ALL,nextId=200;
+const defaultRooms=['Living room','Dining room','Master bedroom','Bedroom 1','Bedroom 2','Kitchen','Bathroom','Office','Others'];
+const data={};
+defaultRooms.forEach(r=>data[r]={items:[]});
+
+// seed
+data['Living room'].items.push({id:1,name:'TV Console',choices:[
+  {id:11,name:'Brand A',price:3000,desc:'Solid wood, 180cm wide',img:null,buyLink:'',buyNote:'SM Appliance Center',selected:true},
+  {id:12,name:'Brand B',price:2000,desc:'MDF, minimalist finish',img:null,buyLink:'https://shopee.ph',buyNote:'',selected:false},
+  {id:13,name:'Brand C',price:1500,desc:'Engineered wood',img:null,buyLink:'',buyNote:'',selected:false},
+]});
+data['Master bedroom'].items.push({id:2,name:'Washing Machine',choices:[
+  {id:21,name:'LG Front Load',price:5000,desc:'8kg capacity, inverter motor',img:null,buyLink:'https://lge.com/ph',buyNote:'',selected:true},
+  {id:22,name:'TCL Top Load',price:10000,desc:'10kg, energy-saving',img:null,buyLink:'',buyNote:'',selected:false},
+  {id:23,name:'Haier Inverter',price:10000,desc:'9kg, quiet motor',img:null,buyLink:'',buyNote:'Robinsons Appliances',selected:false},
+]});
+
+function uid(){return ++nextId;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmt(n){return '₱'+Number(n).toLocaleString();}
+function allItems(){const a=[];Object.entries(data).forEach(([r,d])=>d.items.forEach(i=>a.push({...i,_room:r})));return a;}
+function totalSpent(){return allItems().reduce((s,i)=>{const c=i.choices.find(c=>c.selected);return s+(c?c.price:0);},0);}
+function visibleItems(){if(activeRoom===ALL)return allItems();return(data[activeRoom]?.items||[]).map(i=>({...i,_room:activeRoom}));}
+function findItem(r,id){return data[r]?.items.find(i=>i.id===id);}
+function findChoice(r,iid,cid){return findItem(r,iid)?.choices.find(c=>c.id===cid);}
+
+const I={
+  home:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/></svg>`,
+  grid:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+  edit:`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4z"/></svg>`,
+  x:`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  trash:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>`,
+  plus:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  tag:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+  cam:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+  link:`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>`,
+  pin:`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  check:`<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
+  menu:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+};
+
+// ── SIDEBAR MOBILE TOGGLE ──
+function toggleSidebar(){
+  const s=document.getElementById('sidebar');
+  const b=document.getElementById('sidebar-backdrop');
+  const open=s.classList.toggle('open');
+  b.style.display=open?'block':'none';
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-backdrop').style.display='none';
+}
+
+function render(){renderTopBar();renderSidebar();renderMain();}
+
+function renderTopBar(){
+  const spent=totalSpent(),rem=budget-spent,pct=Math.min(100,Math.round(spent/budget*100));
+  document.getElementById('budget-input').value=budget;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-fill').style.background=pct>100?'#F87171':'#6EE7B7';
+  document.getElementById('stats-row').innerHTML=`
+    <div class="stat-tile"><span class="lbl">Spent</span><span class="val ${spent>budget?'over':'ok'}">${fmt(spent)}</span></div>
+    <div class="stat-tile"><span class="lbl">Remaining</span><span class="val ${rem<0?'over':'ok'}">${fmt(Math.abs(rem))}${rem<0?' over':''}</span></div>
+    <div class="stat-tile"><span class="lbl">Items</span><span class="val">${allItems().filter(i=>i.choices.some(c=>c.selected)).length}/${allItems().length}</span></div>`;
+}
+
+function renderSidebar(){
+  const rooms=Object.keys(data);
+  document.getElementById('sidebar').innerHTML=`
+    <div class="s-sect" style="margin-top:0">Overview</div>
+    <div class="rrow">
+      <button class="rbtn all ${activeRoom===ALL?'active':''}" onclick="switchRoom('${ALL}')">
+        ${I.grid}<span class="rname">All rooms</span><span class="rcount">${allItems().length}</span>
+      </button>
+    </div>
+    <div class="s-sect">Rooms</div>
+    ${rooms.map(r=>`
+      <div class="rrow">
+        <button class="rbtn ${activeRoom===r?'active':''}" onclick="switchRoom('${r}')">
+          ${I.home}<span class="rname">${esc(r)}</span><span class="rcount">${data[r].items.length}</span>
+        </button>
+        <button class="redit" onclick="openEditRoom('${r}')" title="Edit room">${I.edit}</button>
+      </div>`).join('')}
+    <button class="add-room" onclick="openAddRoom()">${I.plus} Add room</button>`;
+}
+
+function renderMain(){
+  const isAll=activeRoom===ALL;
+  const items=visibleItems();
+  const roomCount=Object.keys(data).length;
+  let html=`<div class="main-header">
+    <div>
+      <div class="main-heading">${isAll?'All rooms':esc(activeRoom)}</div>
+      ${isAll
+        ?`<div class="main-sub">${roomCount} rooms · ${allItems().length} items</div>`
+        :`<div class="main-sub">${(data[activeRoom]?.items||[]).length} item${(data[activeRoom]?.items||[]).length!==1?'s':''}</div>`}
+    </div>
+    <button class="btn btn-primary" onclick="${isAll?'openAddItemAll()':'openAddItem()'}">${I.plus} Add item</button>
+  </div>`;
+
+  if(!items.length){
+    html+=`<div class="empty-state">
+      <div class="empty-ico">${isAll?I.grid:I.tag}</div>
+      <h3>${isAll?'Nothing here yet':'Room is empty'}</h3>
+      <p>${isAll?'Select a room and add items to compare.':'Click "Add item" to start comparing options.'}</p>
+    </div>`;
+  } else {
+    items.forEach(item=>{
+      html+=`<div class="item-card">
+        <div class="item-head">
+          <button class="iBtn del" onclick="deleteItem('${item._room}',${item.id})" title="Delete item">${I.trash}</button>
+          ${isAll?`<span class="room-pill">${esc(item._room)}</span>`:''}
+          <span style="color:var(--ink3)">${I.tag}</span>
+          <input class="iname" value="${esc(item.name)}" placeholder="Item name"
+            onchange="findItem('${item._room}',${item.id}).name=this.value;renderTopBar();renderSidebar()"
+            onclick="event.stopPropagation()"/>
+          <button class="desel-btn" onclick="event.stopPropagation();deselectAll('${item._room}',${item.id})">
+            ${I.x} None
+          </button>
+        </div>
+        <div class="cgrid-wrap">
+          <div class="cgrid">
+            ${item.choices.map(ch=>renderCard(ch,item)).join('')}
+            <div class="add-choice" onclick="addChoice('${item._room}',${item.id})">
+              <div class="add-icon">${I.plus}</div><span>Add option</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    });
+  }
+  document.getElementById('main').innerHTML=html;
+}
+
+function getDomain(url){
+  try{const u=new URL(url.trim());return u.hostname.replace(/^www\./,'');}
+  catch(e){return url.trim();}
+}
+
+function renderCard(ch,item){
+  let buyHTML='';
+  if(ch.buyLink?.trim()){
+    const domain=getDomain(ch.buyLink);
+    buyHTML=`<a class="cbuy" href="${esc(ch.buyLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(ch.buyLink)}">${I.link}<span class="cbuy-domain">${esc(domain)}</span></a>`;
+  } else if(ch.buyNote?.trim()){
+    buyHTML=`<div class="cnote">${I.pin}<span class="cnote-text">${esc(ch.buyNote)}</span></div>`;
+  }
+  return `<div class="ccard ${ch.selected?'sel':''}" onclick="selectChoice('${item._room}',${item.id},${ch.id})">
+    ${ch.selected?`<div class="check-wrap">${I.check}</div>`:`<div class="empty-check"></div>`}
+    <div class="cactions" onclick="event.stopPropagation()">
+      <div class="cact" onclick="openEditChoice('${item._room}',${item.id},${ch.id})" title="Edit">${I.edit}</div>
+    </div>
+    ${ch.img
+      ?`<img class="cimg" src="${ch.img}" alt="${esc(ch.name)}"/>`
+      :`<label class="cimg-up" for="img-${item.id}-${ch.id}" onclick="event.stopPropagation()">
+          ${I.cam}<span>Add photo</span>
+          <input type="file" id="img-${item.id}-${ch.id}" accept="image/*" onchange="loadImgInline(event,'${item._room}',${item.id},${ch.id})"/>
+        </label>`}
+    <div class="cname">${esc(ch.name)}</div>
+    <div class="cprice-row">
+      <span class="cprice-cur">₱</span>
+      <span class="cprice">${Number(ch.price).toLocaleString()}</span>
+    </div>
+    ${ch.desc?`<div class="cdesc">${esc(ch.desc)}</div>`:'<div class="cdesc"></div>'}
+    ${buyHTML}
+    <button class="iBtn del" style="font-size:10px;padding:3px 6px;align-self:flex-start;margin-top:auto;" onclick="event.stopPropagation();deleteChoice('${item._room}',${item.id},${ch.id})" title="Remove option">${I.trash}</button>
+  </div>`;
+}
+
+// ── ACTIONS ──
+function switchRoom(r){activeRoom=r;closeSidebar();render();}
+function selectChoice(r,iid,cid){const item=findItem(r,iid);item.choices.forEach(c=>c.selected=c.id===cid);render();}
+function deselectAll(r,iid){findItem(r,iid).choices.forEach(c=>c.selected=false);render();}
+function addChoice(r,iid){findItem(r,iid).choices.push({id:uid(),name:'New option',price:0,desc:'',img:null,buyLink:'',buyNote:'',selected:false});render();}
+function deleteChoice(r,iid,cid){
+  const item=findItem(r,iid);
+  item.choices=item.choices.filter(c=>c.id!==cid);
+  if(!item.choices.some(c=>c.selected)&&item.choices.length)item.choices[0].selected=true;
+  render();
+}
+function deleteItem(r,id){data[r].items=data[r].items.filter(i=>i.id!==id);render();}
+function loadImgInline(e,r,iid,cid){
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=ev=>{const ch=findChoice(r,iid,cid);if(ch){ch.img=ev.target.result;render();}};
+  rd.readAsDataURL(f);
+}
+
+// ── MODALS ──
+let _mImg=null;
+function openModal(h){document.getElementById('mbox').innerHTML=h;document.getElementById('mbg').style.display='flex';}
+function closeModal(){document.getElementById('mbg').style.display='none';_mImg=null;}
+
+function openEditChoice(r,iid,cid){
+  const ch=findChoice(r,iid,cid);if(!ch)return;
+  _mImg=ch.img;
+  openModal(`
+    <div class="mtitle">Edit option</div>
+    <div class="mfield"><label>Name</label><input type="text" id="ec-n" value="${esc(ch.name)}"/></div>
+    <div class="mfield"><label>Price (₱)</label><input type="number" id="ec-p" value="${ch.price}"/></div>
+    <div class="mfield"><label>Notes / description</label><textarea id="ec-d">${esc(ch.desc)}</textarea></div>
+    <div class="mdiv"></div>
+    <div class="mfield">
+      <label>Buy link</label>
+      <input type="url" id="ec-l" value="${esc(ch.buyLink)}" placeholder="https://shopee.ph/..."/>
+      <span class="mhint">Shows the website name on the card as a clickable link.</span>
+    </div>
+    <div class="mfield">
+      <label>Where to buy (if no link)</label>
+      <input type="text" id="ec-wn" value="${esc(ch.buyNote)}" placeholder="e.g. SM Appliance, IKEA Pasay…"/>
+      <span class="mhint">Shown as a store note when no link is set.</span>
+    </div>
+    <div class="mdiv"></div>
+    <div class="mfield"><label>Photo</label></div>
+    <div id="mphoto">${mPhotoHTML(_mImg,r,iid,cid)}</div>
+    <div class="mfoot">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmEditChoice('${r}',${iid},${cid})">Save changes</button>
+    </div>`);
+  setTimeout(()=>document.getElementById('ec-n').focus(),50);
+}
+function mPhotoHTML(src,r,iid,cid){
+  return `${src
+    ?`<div class="photo-box"><img src="${src}"/></div>`
+    :`<label class="photo-empty" for="mph">${I.cam}<span>Tap to upload photo</span></label>`}
+  <div class="photo-btns">
+    <label class="btn" for="mph" style="cursor:pointer;flex:1;justify-content:center">
+      ${I.cam} ${src?'Replace photo':'Upload photo'}
+      <input type="file" id="mph" accept="image/*" onchange="handleMPhoto(event,'${r}',${iid},${cid})"/>
+    </label>
+    ${src?`<button class="btn btn-danger" onclick="removeMPhoto('${r}',${iid},${cid})">Remove</button>`:''}
+  </div>`;
+}
+function handleMPhoto(e,r,iid,cid){
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=ev=>{_mImg=ev.target.result;document.getElementById('mphoto').innerHTML=mPhotoHTML(_mImg,r,iid,cid);};
+  rd.readAsDataURL(f);
+}
+function removeMPhoto(r,iid,cid){_mImg=null;document.getElementById('mphoto').innerHTML=mPhotoHTML(null,r,iid,cid);}
+function confirmEditChoice(r,iid,cid){
+  const ch=findChoice(r,iid,cid);if(!ch)return;
+  ch.name=document.getElementById('ec-n').value.trim()||ch.name;
+  ch.price=+(document.getElementById('ec-p').value)||0;
+  ch.desc=document.getElementById('ec-d').value.trim();
+  ch.buyLink=document.getElementById('ec-l').value.trim();
+  ch.buyNote=document.getElementById('ec-wn').value.trim();
+  ch.img=_mImg;
+  closeModal();render();
+}
+
+function openAddItem(){
+  openModal(`
+    <div class="mtitle">Add item</div>
+    <div class="mfield"><label>Item name</label><input type="text" id="m-n" placeholder="e.g. Sofa, Bed frame…"/></div>
+    <div class="mfoot">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmAddItem()">Add item</button>
+    </div>`);
+  setTimeout(()=>document.getElementById('m-n').focus(),50);
+}
+function openAddItemAll(){
+  const rooms=Object.keys(data);
+  const opts=rooms.map(r=>`<option value="${r}">${r}</option>`).join('');
+  openModal(`
+    <div class="mtitle">Add item</div>
+    <div class="mfield"><label>Room</label><select id="m-room">${opts}</select></div>
+    <div class="mfield"><label>Item name</label><input type="text" id="m-n" placeholder="e.g. Sofa, Bed frame…"/></div>
+    <div class="mfoot">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmAddItemAll()">Add item</button>
+    </div>`);
+  setTimeout(()=>document.getElementById('m-n').focus(),50);
+}
+function confirmAddItemAll(){
+  const room=document.getElementById('m-room').value;
+  const name=document.getElementById('m-n').value.trim()||'New item';
+  data[room].items.push({id:uid(),name,choices:[{id:uid(),name:'Option 1',price:0,desc:'',img:null,buyLink:'',buyNote:'',selected:true}]});
+  closeModal();render();
+}
+function confirmAddItem(){
+  const name=document.getElementById('m-n').value.trim()||'New item';
+  data[activeRoom].items.push({id:uid(),name,choices:[{id:uid(),name:'Option 1',price:0,desc:'',img:null,buyLink:'',buyNote:'',selected:true}]});
+  closeModal();render();
+}
+
+function openAddRoom(){
+  openModal(`
+    <div class="mtitle">Add room</div>
+    <div class="mfield"><label>Room name</label><input type="text" id="m-r" placeholder="e.g. Garage, Study…"/></div>
+    <div class="mfoot">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmAddRoom()">Add room</button>
+    </div>`);
+  setTimeout(()=>document.getElementById('m-r').focus(),50);
+}
+function confirmAddRoom(){
+  const n=document.getElementById('m-r').value.trim();if(!n)return;
+  if(!data[n])data[n]={items:[]};
+  activeRoom=n;closeModal();render();
+}
+
+function openEditRoom(room){
+  openModal(`
+    <div class="mtitle">Edit room</div>
+    <div class="mfield"><label>Room name</label><input type="text" id="er-n" value="${esc(room)}"/></div>
+    <div class="mfoot-sp">
+      <button class="btn btn-danger" onclick="confirmDelRoom('${room}')">Delete room</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmRenameRoom('${room}')">Save</button>
+      </div>
+    </div>`);
+  setTimeout(()=>{const el=document.getElementById('er-n');el.focus();el.select();},50);
+}
+function confirmRenameRoom(old){
+  const n=document.getElementById('er-n').value.trim();
+  if(!n||n===old){closeModal();return;}
+  if(data[n]){alert('A room with that name already exists.');return;}
+  data[n]=data[old];delete data[old];
+  if(activeRoom===old)activeRoom=n;
+  closeModal();render();
+}
+function confirmDelRoom(room){
+  if(data[room].items.length>0&&!confirm(`"${room}" has ${data[room].items.length} item(s). Delete anyway?`))return;
+  delete data[room];
+  if(activeRoom===room)activeRoom=ALL;
+  closeModal();render();
+}
+
+// ── PERSIST ──
+function showToast(msg,dur=2500){
+  const t=document.getElementById('save-toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+// ── GITHUB GIST ──
+const GIST_TOKEN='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';
+const GIST_API='https://api.github.com/gists';
+const GIST_FILENAME='casa-budget-data.json';
+function gistId(){return localStorage.getItem('casaBudget_gistId')||'';}
+
+async function saveToGist(payload){
+  const token=GIST_TOKEN;
+  if(!token)return false;
+  const body={files:{[GIST_FILENAME]:{content:JSON.stringify(payload)}}};
+  const headers={'Content-Type':'application/json','Authorization':'token '+token,'Accept':'application/vnd.github+json'};
+  try{
+    const id=gistId();
+    if(id){
+      const r=await fetch(`${GIST_API}/${id}`,{method:'PATCH',headers,body:JSON.stringify(body)});
+      if(!r.ok){const t=await r.text();console.error('Gist PATCH failed:',r.status,t);}
+      return r.ok;
+    } else {
+      const r=await fetch(GIST_API,{method:'POST',headers,body:JSON.stringify({...body,description:'Casa Budget Data',public:false})});
+      if(r.ok){
+        const j=await r.json();
+        console.log('Gist created:',j.id);
+        localStorage.setItem('casaBudget_gistId',j.id);
+        return true;
+      }
+      const t=await r.text();
+      console.error('Gist POST failed:',r.status,t);
+      return false;
+    }
+  }catch(e){console.error('Gist error:',e);return false;}
+}
+
+async function loadFromGist(){
+  const token=GIST_TOKEN,id=gistId();
+  if(!token||!id)return null;
+  try{
+    const r=await fetch(`${GIST_API}/${id}`,{headers:{'Authorization':'token '+token,'Accept':'application/vnd.github+json'}});
+    if(!r.ok)return null;
+    const j=await r.json();
+    const raw=j.files?.[GIST_FILENAME]?.content;
+    return raw?JSON.parse(raw):null;
+  }catch(e){return null;}
+}
+
+async function saveData(){
+  try{localStorage.setItem('casaBudget',JSON.stringify({budget,data,nextId}));}catch(e){}
+  if(!GIST_TOKEN){
+    showToast('✓ Saved locally (no GitHub token set)');
+    return;
+  }
+  showToast('☁ Saving…',10000);
+  const ok=await saveToGist({budget,data,nextId});
+  showToast(ok?'✓ Saved to GitHub Gist':'✗ Save failed — check your token');
+}
+
+async function loadData(){
+  if(GIST_TOKEN&&gistId()){
+    const p=await loadFromGist();
+    if(p){
+      if(p.budget)budget=p.budget;
+      if(p.nextId)nextId=p.nextId;
+      if(p.data){Object.keys(data).forEach(k=>delete data[k]);Object.assign(data,p.data);}
+      return;
+    }
+  }
+  try{
+    const raw=localStorage.getItem('casaBudget');if(!raw)return;
+    const p=JSON.parse(raw);
+    if(p.budget)budget=p.budget;
+    if(p.nextId)nextId=p.nextId;
+    if(p.data){Object.keys(data).forEach(k=>delete data[k]);Object.assign(data,p.data);}
+  }catch(e){}
+}
+function savePage(){
+  const stateScript=`<script>window.__SAVED_STATE__=${JSON.stringify({budget,data,nextId})};<\/script>`;
+  const injected=document.documentElement.outerHTML.replace('</head>',stateScript+'</head>');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([injected],{type:'text/html'}));
+  a.download='casa-budget-planner.html';a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('✓ Webpage downloaded');
+}
+
+document.getElementById('budget-input').addEventListener('change',e=>{budget=+e.target.value;render();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+if(window.__SAVED_STATE__){
+  try{
+    const p=window.__SAVED_STATE__;
+    if(p.budget)budget=p.budget;
+    if(p.nextId)nextId=p.nextId;
+    if(p.data){Object.keys(data).forEach(k=>delete data[k]);Object.assign(data,p.data);}
+  }catch(e){}
+  render();
+}else{
+  loadData().then(()=>render());
+}
+updateCloudDot();
+</script>
+</body>
+</html>
